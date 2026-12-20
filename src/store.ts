@@ -11,11 +11,7 @@ const DEFAULT_CITIES: City[] = [
 ];
 const DEFAULT_REF_TZ = "Europe/Madrid";
 
-export type ViewMode = "cards" | "list";
-
 interface ClockState {
-  viewMode: ViewMode;
-  setViewMode: (mode: ViewMode) => void;
   controlsOpen: boolean; // panel de controles de tiempo desplegado o colapsado
   setControlsOpen: (open: boolean) => void;
   cities: City[];
@@ -33,8 +29,6 @@ interface ClockState {
 export const useClock = create<ClockState>()(
   persist(
     (set) => ({
-      viewMode: "list",
-      setViewMode: (mode) => set({ viewMode: mode }),
       controlsOpen: false,
       setControlsOpen: (open) => set({ controlsOpen: open }),
       cities: DEFAULT_CITIES,
@@ -65,7 +59,7 @@ export const useClock = create<ClockState>()(
     {
       name: "multi-clock",
       // Se guarda todo salvo la hora fijada.
-      partialize: (s) => ({ cities: s.cities, refTz: s.refTz, viewMode: s.viewMode, controlsOpen: s.controlsOpen }),
+      partialize: (s) => ({ cities: s.cities, refTz: s.refTz, controlsOpen: s.controlsOpen }),
     },
   ),
 );

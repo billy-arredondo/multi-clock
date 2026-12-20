@@ -11,7 +11,7 @@ interface Props {
   dayDiff: number; // días de diferencia respecto a la ciudad de referencia
 }
 
-/** Versión compacta de CityCard: una fila de poca altura que ocupa todo el ancho. */
+/** Fila compacta de una ciudad: poca altura y a todo el ancho. Un click la define como referencia. */
 export function CityRow({ city, ts, dayDiff }: Props) {
   const isRef = useClock((s) => s.refTz) === city.tz;
   const setRefTz = useClock((s) => s.setRefTz);
