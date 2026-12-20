@@ -1,5 +1,6 @@
 import { ActionIcon, Group, Paper, Text } from "@mantine/core";
 import { useClock } from "../store";
+import { Flag } from "./Flag";
 import { dayDiffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
 
 interface Props {
@@ -36,7 +37,7 @@ export function CityRow({ city, ts, dayDiff }: Props) {
       <Group justify="space-between" wrap="nowrap" gap="xs">
         <div style={{ minWidth: 0 }}>
           <Text fw={600} size="sm" truncate>
-            {isDay ? "☀️" : "🌙"} {city.name}
+            <Flag tz={city.tz} /> {city.name} {isDay ? "☀️" : "🌙"}
           </Text>
           <Text size="xs" c="dimmed" truncate>
             {offsetLabel(ts, city.tz)} · {date}

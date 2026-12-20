@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { City } from "./lib/time";
+import { minutesOfDay, type City } from "./lib/time";
 
 const DEFAULT_CITIES: City[] = [
   { name: "Spain", tz: "Europe/Madrid" },
@@ -13,12 +13,16 @@ export type ViewMode = "cards" | "list";
 interface ClockState {
   viewMode: ViewMode;
   setViewMode: (mode: ViewMode) => void;
+  controlsOpen: boolean; // panel de controles de tiempo desplegado o colapsado
+  setControlsOpen: (open: boolean) => void;
   cities: City[];
   refTz: string; // ciudad de referencia (para comparar días y para el selector de fecha)
   fixed: number | null; // null = en vivo; número = instante fijado (ms)
 
   addCity: (city: City) => void;
   removeCity: (tz: string) => void;
+  reorderCities: (fromTz: string, toTz: string) => void; // mueve fromTz a la posición de toTz
+  sortCitiesByTime: (ts: number) => void; // ordena por hora local de menor a mayor
   setRefTz: (tz: string) => void;
   setFixed: (ts: number | null) => void;
 }
@@ -28,6 +32,8 @@ export const useClock = create<ClockState>()(
     (set) => ({
       viewMode: "cards",
       setViewMode: (mode) => set({ viewMode: mode }),
+      controlsOpen: true,
+      setControlsOpen: (open) => set({ controlsOpen: open }),
       cities: DEFAULT_CITIES,
       refTz: DEFAULT_CITIES[0].tz,
       fixed: null,
@@ -39,13 +45,24 @@ export const useClock = create<ClockState>()(
           const cities = s.cities.filter((c) => c.tz !== tz);
           return { cities, refTz: s.refTz === tz ? cities[0].tz : s.refTz };
         }),
+      reorderCities: (fromTz, toTz) =>
+        set((s) => {
+          const from = s.cities.findIndex((c) => c.tz === fromTz);
+          const to = s.cities.findIndex((c) => c.tz === toTz);
+          if (from < 0 || to < 0 || from === to) return s;
+          const cities = [...s.cities];
+          cities.splice(to, 0, cities.splice(from, 1)[0]);
+          return { cities };
+        }),
+      sortCitiesByTime: (ts) =>
+        set((s) => ({ cities: [...s.cities].sort((a, b) => minutesOfDay(ts, a.tz) - minutesOfDay(ts, b.tz)) })),
       setRefTz: (tz) => set({ refTz: tz }),
       setFixed: (ts) => set({ fixed: ts }),
     }),
     {
       name: "multi-clock",
-      // Se guardan ciudades, referencia y vista; la hora fijada no.
-      partialize: (s) => ({ cities: s.cities, refTz: s.refTz, viewMode: s.viewMode }),
+      // Se guarda todo salvo la hora fijada.
+      partialize: (s) => ({ cities: s.cities, refTz: s.refTz, viewMode: s.viewMode, controlsOpen: s.controlsOpen }),
     },
   ),
 );

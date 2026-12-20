@@ -40,6 +40,12 @@ export function wallToInstant(y: number, mo: number, d: number, h: number, mi: n
   return guess - offsetMs(first, tz);
 }
 
+/** Minutos transcurridos desde la medianoche local de la zona (0–1439). */
+export function minutesOfDay(ts: number, tz: string) {
+  const p = parts(ts, tz);
+  return p.h * 60 + p.mi;
+}
+
 /** Número de día (para comparar si dos ciudades están en el mismo día). */
 export function dayNumber(ts: number, tz: string) {
   const p = parts(ts, tz);

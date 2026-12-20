@@ -1,5 +1,6 @@
 import { ActionIcon, Card, Group, Text } from "@mantine/core";
 import { useClock } from "../store";
+import { Flag } from "./Flag";
 import { dayDiffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
 
 interface Props {
@@ -33,7 +34,7 @@ export function CityCard({ city, ts, dayDiff }: Props) {
     >
       <Group justify="space-between" wrap="nowrap">
         <Text fw={600}>
-          {isDay ? "☀️" : "🌙"} {city.name}
+          <Flag tz={city.tz} /> {city.name} {isDay ? "☀️" : "🌙"}
         </Text>
         <ActionIcon
           variant="subtle"
