@@ -1,4 +1,4 @@
-import { Button, Container, Group, Stack, Title } from "@mantine/core";
+import { ActionIcon, Container, Group, Stack, Title } from "@mantine/core";
 import { ArrowUpNarrowWide } from "lucide-react";
 import { useClock } from "./store";
 import { useInstant } from "./useInstant";
@@ -18,14 +18,15 @@ export function App() {
             Multi-Clock
           </Title>
           <Group gap="xs">
-            <Button
+            <ActionIcon
               variant="default"
-              size="xs"
-              leftSection={<ArrowUpNarrowWide size={14} />}
+              size={30}
+              title="Ordenar por hora"
+              aria-label="Ordenar por hora"
               onClick={() => sortCitiesByTime(ts)}
             >
-              Ordenar por hora
-            </Button>
+              <ArrowUpNarrowWide size={16} />
+            </ActionIcon>
             <AddCity />
           </Group>
         </Group>

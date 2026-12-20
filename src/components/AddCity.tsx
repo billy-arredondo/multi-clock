@@ -31,7 +31,7 @@ export function AddCity() {
 
   return (
     <>
-      <ActionIcon variant="default" size={30} aria-label="Agregar ciudad" onClick={open}>
+      <ActionIcon variant="default" size={30} title="Agregar ciudad" aria-label="Agregar ciudad" onClick={open}>
         <Plus size={16} />
       </ActionIcon>
 
