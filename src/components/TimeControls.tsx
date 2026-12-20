@@ -1,4 +1,5 @@
 import { ActionIcon, Badge, Button, Collapse, Group, Paper, Slider, Text, TextInput } from "@mantine/core";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useClock } from "../store";
 import { DAY_MINUTES, MINUTE, fromInputValue, toInputValue } from "../lib/time";
 
@@ -52,7 +53,7 @@ export function TimeControls({ ts }: { ts: number }) {
           aria-expanded={open}
           onClick={() => setOpen(!open)}
         >
-          {open ? "▴" : "▾"}
+          {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
         </ActionIcon>
       </Group>
 

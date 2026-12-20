@@ -1,5 +1,7 @@
 import { ActionIcon, Card, Group, Text } from "@mantine/core";
+import { X } from "lucide-react";
 import { useClock } from "../store";
+import { DayNightIcon } from "./DayNightIcon";
 import { Flag } from "./Flag";
 import { dayDiffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
 
@@ -33,9 +35,13 @@ export function CityCard({ city, ts, dayDiff }: Props) {
       style={{ cursor: "pointer", ...(isRef && { borderColor: "var(--mantine-color-blue-5)" }) }}
     >
       <Group justify="space-between" wrap="nowrap">
-        <Text fw={600}>
-          <Flag tz={city.tz} /> {city.name} {isDay ? "☀️" : "🌙"}
-        </Text>
+        <Group gap={6} wrap="nowrap">
+          <Flag tz={city.tz} />
+          <Text fw={600} truncate>
+            {city.name}
+          </Text>
+          <DayNightIcon isDay={isDay} />
+        </Group>
         <ActionIcon
           variant="subtle"
           color="gray"
@@ -45,7 +51,7 @@ export function CityCard({ city, ts, dayDiff }: Props) {
             removeCity(city.tz);
           }}
         >
-          ×
+          <X size={16} />
         </ActionIcon>
       </Group>
 

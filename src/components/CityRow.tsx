@@ -1,5 +1,7 @@
 import { ActionIcon, Group, Paper, Text } from "@mantine/core";
+import { X } from "lucide-react";
 import { useClock } from "../store";
+import { DayNightIcon } from "./DayNightIcon";
 import { Flag } from "./Flag";
 import { dayDiffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
 
@@ -36,9 +38,13 @@ export function CityRow({ city, ts, dayDiff }: Props) {
     >
       <Group justify="space-between" wrap="nowrap" gap="xs">
         <div style={{ minWidth: 0 }}>
-          <Text fw={600} size="sm" truncate>
-            <Flag tz={city.tz} /> {city.name} {isDay ? "☀️" : "🌙"}
-          </Text>
+          <Group gap={6} wrap="nowrap">
+            <Flag tz={city.tz} />
+            <Text fw={600} size="sm" truncate>
+              {city.name}
+            </Text>
+            <DayNightIcon isDay={isDay} />
+          </Group>
           <Text size="xs" c="dimmed" truncate>
             {offsetLabel(ts, city.tz)} · {date}
             {rel && (
@@ -65,7 +71,7 @@ export function CityRow({ city, ts, dayDiff }: Props) {
               removeCity(city.tz);
             }}
           >
-            ×
+            <X size={16} />
           </ActionIcon>
         </Group>
       </Group>
