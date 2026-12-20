@@ -51,7 +51,19 @@ There is no linter or test suite configured yet.
 
 ## Installer
 
-`pnpm dist` produces `release/Multi-Clock Setup <version>.exe`, a one-click per-user installer that does not require administrator rights. The installer is **not code-signed**, so Windows SmartScreen will show an "unknown publisher" warning.
+`pnpm dist` produces `release/Multi-Clock Setup <version>.exe`, a one-click per-user installer that does not require administrator rights. The installer is **not code-signed** by default, so Windows SmartScreen will show an "unknown publisher" warning.
+
+### Code signing
+
+electron-builder signs the installer automatically when it finds a code-signing certificate; with no certificate it just skips signing. To sign, set these environment variables in the same shell before running `pnpm dist`:
+
+```powershell
+$env:CSC_LINK = "C:\path\to\certificate.pfx"   # path to the .pfx/.p12 file (or a base64 string)
+$env:CSC_KEY_PASSWORD = "<certificate password>"
+pnpm dist
+```
+
+Never commit the certificate or its password (`*.pfx` and `*.p12` are in `.gitignore`). You need a code-signing certificate that Windows trusts, issued by a public CA or by your organization's internal CA (trusted on managed machines). A self-signed certificate does not remove the SmartScreen warning. How quickly SmartScreen stops warning depends on the certificate type and reputation, so confirm it with whoever issues the certificate.
 
 ## Web version
 

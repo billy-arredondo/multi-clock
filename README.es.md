@@ -51,7 +51,19 @@ Todavía no hay linter ni pruebas configuradas.
 
 ## Instalador
 
-`pnpm dist` genera `release/Multi-Clock Setup <versión>.exe`, un instalador de un solo paso por usuario que no requiere permisos de administrador. El instalador **no está firmado**, así que Windows SmartScreen mostrará un aviso de "editor desconocido".
+`pnpm dist` genera `release/Multi-Clock Setup <versión>.exe`, un instalador de un solo paso por usuario que no requiere permisos de administrador. Por defecto el instalador **no está firmado**, así que Windows SmartScreen mostrará un aviso de "editor desconocido".
+
+### Firma de código
+
+electron-builder firma el instalador automáticamente cuando encuentra un certificado de firma de código; si no hay certificado, omite la firma. Para firmar, define estas variables de entorno en la misma terminal antes de ejecutar `pnpm dist`:
+
+```powershell
+$env:CSC_LINK = "C:\ruta\al\certificado.pfx"   # ruta al archivo .pfx/.p12 (o una cadena en base64)
+$env:CSC_KEY_PASSWORD = "<contraseña del certificado>"
+pnpm dist
+```
+
+Nunca subas a git el certificado ni su contraseña (`*.pfx` y `*.p12` están en el `.gitignore`). Necesitas un certificado de firma de código que Windows reconozca, emitido por una CA pública o por la CA interna de tu organización (de confianza en los equipos administrados). Un certificado autofirmado no elimina el aviso de SmartScreen. La rapidez con la que SmartScreen deja de avisar depende del tipo de certificado y de su reputación, así que confírmalo con quien lo emita.
 
 ## Versión web
 

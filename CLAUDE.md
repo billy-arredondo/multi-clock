@@ -23,6 +23,8 @@ pnpm icon        # regenera icon.png (script sin dependencias en tools/make-icon
 
 No hay linter ni tests configurados.
 
+El instalador sale sin firmar porque aún no hay certificado de firma de código. electron-builder firma solo cuando existen las variables `CSC_LINK` y `CSC_KEY_PASSWORD` (ver README); nunca guardar certificados ni contraseñas en el repo (`*.pfx`/`*.p12` están en `.gitignore`).
+
 Todas las dependencias están en `devDependencies` a propósito: Vite empaqueta la UI en `dist/` y el proceso principal de Electron no usa paquetes de npm, así que electron-builder no debe copiar `node_modules` al instalador. En `pnpm-workspace.yaml`, `allowBuilds` permite el script de instalación de `electron`; si `node_modules/electron/dist` no existe tras un `pnpm install`, ejecutar `node node_modules/electron/install.js`.
 
 ## Arquitectura
