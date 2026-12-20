@@ -1,4 +1,4 @@
-import { ActionIcon, Anchor, Card, Group, Text } from "@mantine/core";
+import { ActionIcon, Card, Group, Text } from "@mantine/core";
 import { useClock } from "../store";
 import { offsetLabel, pad2, parts, type City } from "../lib/time";
 
@@ -8,8 +8,7 @@ interface Props {
   dayDiff: number; // días de diferencia respecto a la ciudad de referencia
 }
 
-function relativeText(isRef: boolean, dayDiff: number) {
-  if (isRef) return "Ciudad de referencia";
+function relativeText(dayDiff: number) {
   if (dayDiff === 0) return "";
   if (dayDiff === 1) return "Un día después";
   if (dayDiff === -1) return "Un día antes";
@@ -31,21 +30,29 @@ export function CityCard({ city, ts, dayDiff }: Props) {
   }).format(new Date(ts));
 
   return (
-    <Card withBorder radius="md" padding="md" style={isRef ? { borderColor: "var(--mantine-color-blue-5)" } : undefined}>
+    // Hacer click en la tarjeta la define como ciudad de referencia.
+    <Card
+      withBorder
+      radius="md"
+      padding="md"
+      onClick={() => setRefTz(city.tz)}
+      style={{ cursor: "pointer", ...(isRef && { borderColor: "var(--mantine-color-blue-5)" }) }}
+    >
       <Group justify="space-between" wrap="nowrap">
         <Text fw={600}>
           {isDay ? "☀️" : "🌙"} {city.name}
         </Text>
-        <Group gap={4} wrap="nowrap">
-          {!isRef && (
-            <Anchor component="button" type="button" size="xs" c="dimmed" onClick={() => setRefTz(city.tz)}>
-              referencia
-            </Anchor>
-          )}
-          <ActionIcon variant="subtle" color="gray" aria-label="Quitar ciudad" onClick={() => removeCity(city.tz)}>
-            ×
-          </ActionIcon>
-        </Group>
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          aria-label="Quitar ciudad"
+          onClick={(e) => {
+            e.stopPropagation(); // no cambiar la referencia al quitar
+            removeCity(city.tz);
+          }}
+        >
+          ×
+        </ActionIcon>
       </Group>
 
       <Text size="xs" c="dimmed">
@@ -63,7 +70,7 @@ export function CityCard({ city, ts, dayDiff }: Props) {
         {date}
       </Text>
       <Text size="xs" c="yellow" mih={18}>
-        {relativeText(isRef, dayDiff)}
+        {relativeText(dayDiff)}
       </Text>
     </Card>
   );

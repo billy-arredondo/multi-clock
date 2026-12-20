@@ -1,4 +1,4 @@
-import { Badge, Button, Group, Paper, Select, Slider, Text, TextInput } from "@mantine/core";
+import { Badge, Button, Group, Paper, Slider, Text, TextInput } from "@mantine/core";
 import { useClock } from "../store";
 import { DAY_MINUTES, MINUTE, fromInputValue, toInputValue } from "../lib/time";
 
@@ -21,8 +21,9 @@ export function TimeControls({ ts }: { ts: number }) {
   const cities = useClock((s) => s.cities);
   const refTz = useClock((s) => s.refTz);
   const fixed = useClock((s) => s.fixed);
-  const setRefTz = useClock((s) => s.setRefTz);
   const setFixed = useClock((s) => s.setFixed);
+
+  const refName = cities.find((c) => c.tz === refTz)?.name ?? refTz;
 
   const sliderValue = fixed === null ? 0 : clampSteps(Math.round((fixed - Date.now()) / (STEP_MIN * MINUTE)));
 
@@ -64,22 +65,15 @@ export function TimeControls({ ts }: { ts: number }) {
         <Button size="xs" onClick={() => setFixed(null)}>Ahora</Button>
       </Group>
 
-      <Group gap="xs" mt="md" align="end">
-        <TextInput
-          type="datetime-local"
-          label="Fijar fecha y hora en…"
-          value={toInputValue(ts, refTz)}
-          onChange={(e) => e.currentTarget.value && setFixed(fromInputValue(e.currentTarget.value, refTz))}
-        />
-        <Select
-          aria-label="Ciudad de referencia"
-          data={cities.map((c) => ({ value: c.tz, label: c.name }))}
-          value={refTz}
-          onChange={(tz) => tz && setRefTz(tz)}
-          allowDeselect={false}
-          w={180}
-        />
-      </Group>
+      <TextInput
+        mt="md"
+        w={240}
+        type="datetime-local"
+        label={`Fijar fecha y hora en ${refName}`}
+        description="Haz click en otra ciudad para cambiar la referencia"
+        value={toInputValue(ts, refTz)}
+        onChange={(e) => e.currentTarget.value && setFixed(fromInputValue(e.currentTarget.value, refTz))}
+      />
     </Paper>
   );
 }
