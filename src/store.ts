@@ -3,10 +3,13 @@ import { persist } from "zustand/middleware";
 import { minutesOfDay, type City } from "./lib/time";
 
 const DEFAULT_CITIES: City[] = [
-  { name: "Spain", tz: "Europe/Madrid" },
+  { name: "PST", tz: "America/Los_Angeles" },
   { name: "Peru", tz: "America/Lima" },
-  { name: "Washington DC", tz: "America/New_York" },
+  { name: "EST", tz: "America/New_York" },
+  { name: "Buenos Aires", tz: "America/Argentina/Buenos_Aires" },
+  { name: "Murcia", tz: "Europe/Madrid" },
 ];
+const DEFAULT_REF_TZ = "Europe/Madrid";
 
 export type ViewMode = "cards" | "list";
 
@@ -30,12 +33,12 @@ interface ClockState {
 export const useClock = create<ClockState>()(
   persist(
     (set) => ({
-      viewMode: "cards",
+      viewMode: "list",
       setViewMode: (mode) => set({ viewMode: mode }),
-      controlsOpen: true,
+      controlsOpen: false,
       setControlsOpen: (open) => set({ controlsOpen: open }),
       cities: DEFAULT_CITIES,
-      refTz: DEFAULT_CITIES[0].tz,
+      refTz: DEFAULT_REF_TZ,
       fixed: null,
 
       addCity: (city) => set((s) => ({ cities: [...s.cities, city] })),
