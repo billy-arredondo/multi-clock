@@ -1,0 +1,73 @@
+import { ActionIcon, Group, Paper, Text } from "@mantine/core";
+import { useClock } from "../store";
+import { dayDiffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
+
+interface Props {
+  city: City;
+  ts: number;
+  dayDiff: number; // días de diferencia respecto a la ciudad de referencia
+}
+
+/** Versión compacta de CityCard: una fila de poca altura que ocupa todo el ancho. */
+export function CityRow({ city, ts, dayDiff }: Props) {
+  const isRef = useClock((s) => s.refTz) === city.tz;
+  const setRefTz = useClock((s) => s.setRefTz);
+  const removeCity = useClock((s) => s.removeCity);
+
+  const p = parts(ts, city.tz);
+  const isDay = p.h >= 7 && p.h < 20;
+  const date = new Intl.DateTimeFormat("es", {
+    timeZone: city.tz,
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  }).format(new Date(ts));
+  const rel = dayDiffLabel(dayDiff);
+
+  return (
+    <Paper
+      withBorder
+      radius="md"
+      px="sm"
+      py={6}
+      onClick={() => setRefTz(city.tz)}
+      style={{ cursor: "pointer", ...(isRef && { borderColor: "var(--mantine-color-blue-5)" }) }}
+    >
+      <Group justify="space-between" wrap="nowrap" gap="xs">
+        <div style={{ minWidth: 0 }}>
+          <Text fw={600} size="sm" truncate>
+            {isDay ? "☀️" : "🌙"} {city.name}
+          </Text>
+          <Text size="xs" c="dimmed" truncate>
+            {offsetLabel(ts, city.tz)} · {date}
+            {rel && (
+              <Text span c="yellow">
+                {" "}· {rel}
+              </Text>
+            )}
+          </Text>
+        </div>
+
+        <Group gap={4} wrap="nowrap">
+          <Text fz={24} fw={300} style={{ fontVariantNumeric: "tabular-nums" }}>
+            {pad2(p.h)}:{pad2(p.mi)}
+            <Text span fz={14} c="dimmed">
+              :{pad2(p.s)}
+            </Text>
+          </Text>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            aria-label="Quitar ciudad"
+            onClick={(e) => {
+              e.stopPropagation(); // no cambiar la referencia al quitar
+              removeCity(city.tz);
+            }}
+          >
+            ×
+          </ActionIcon>
+        </Group>
+      </Group>
+    </Paper>
+  );
+}

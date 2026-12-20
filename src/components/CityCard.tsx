@@ -1,18 +1,11 @@
 import { ActionIcon, Card, Group, Text } from "@mantine/core";
 import { useClock } from "../store";
-import { offsetLabel, pad2, parts, type City } from "../lib/time";
+import { dayDiffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
 
 interface Props {
   city: City;
   ts: number;
   dayDiff: number; // días de diferencia respecto a la ciudad de referencia
-}
-
-function relativeText(dayDiff: number) {
-  if (dayDiff === 0) return "";
-  if (dayDiff === 1) return "Un día después";
-  if (dayDiff === -1) return "Un día antes";
-  return `${dayDiff > 0 ? "+" : ""}${dayDiff} días`;
 }
 
 export function CityCard({ city, ts, dayDiff }: Props) {
@@ -70,7 +63,7 @@ export function CityCard({ city, ts, dayDiff }: Props) {
         {date}
       </Text>
       <Text size="xs" c="yellow" mih={18}>
-        {relativeText(dayDiff)}
+        {dayDiffLabel(dayDiff)}
       </Text>
     </Card>
   );

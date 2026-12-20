@@ -84,3 +84,11 @@ export function defaultCityName(tz: string) {
 }
 
 export const pad2 = pad;
+
+/** Texto sobre la diferencia de días respecto a la ciudad de referencia ("" si es el mismo día). */
+export function dayDiffLabel(dayDiff: number) {
+  if (dayDiff === 0) return "";
+  if (dayDiff === 1) return "Un día después";
+  if (dayDiff === -1) return "Un día antes";
+  return `${dayDiff > 0 ? "+" : ""}${dayDiff} días`;
+}

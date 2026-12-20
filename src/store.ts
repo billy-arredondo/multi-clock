@@ -3,12 +3,16 @@ import { persist } from "zustand/middleware";
 import type { City } from "./lib/time";
 
 const DEFAULT_CITIES: City[] = [
-  { name: "Murcia", tz: "Europe/Madrid" },
-  { name: "Lima", tz: "America/Lima" },
+  { name: "Spain", tz: "Europe/Madrid" },
+  { name: "Peru", tz: "America/Lima" },
   { name: "Washington DC", tz: "America/New_York" },
 ];
 
+export type ViewMode = "cards" | "list";
+
 interface ClockState {
+  viewMode: ViewMode;
+  setViewMode: (mode: ViewMode) => void;
   cities: City[];
   refTz: string; // ciudad de referencia (para comparar días y para el selector de fecha)
   fixed: number | null; // null = en vivo; número = instante fijado (ms)
@@ -22,6 +26,8 @@ interface ClockState {
 export const useClock = create<ClockState>()(
   persist(
     (set) => ({
+      viewMode: "cards",
+      setViewMode: (mode) => set({ viewMode: mode }),
       cities: DEFAULT_CITIES,
       refTz: DEFAULT_CITIES[0].tz,
       fixed: null,
@@ -38,8 +44,8 @@ export const useClock = create<ClockState>()(
     }),
     {
       name: "multi-clock",
-      // Solo se guarda la lista de ciudades y la referencia; la hora fijada no.
-      partialize: (s) => ({ cities: s.cities, refTz: s.refTz }),
+      // Se guardan ciudades, referencia y vista; la hora fijada no.
+      partialize: (s) => ({ cities: s.cities, refTz: s.refTz, viewMode: s.viewMode }),
     },
   ),
 );
