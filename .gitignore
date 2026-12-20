@@ -1,0 +1,8 @@
+# Dependencias
+node_modules/
+
+# Salida de `pnpm build`
+dist/
+
+# Configuración local de Claude Code
+.claude/settings.local.json

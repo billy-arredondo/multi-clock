@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+Multi-Clock: app de escritorio (Electron) con interfaz React + TypeScript que muestra la hora en tiempo real de varias ciudades y permite fijar un instante pasado o futuro para ver la hora equivalente en cada una. La UI está en español.
+
+## Reglas del proyecto
+
+- Usar siempre **`pnpm`**, nunca `npm`/`yarn`.
+- Stack acordado: React + TS, **Mantine** (UI), **Zustand** (estado global). Si se agregan llamadas a APIs, usar **TanStack Query + Axios** (aún no instalados porque no hay APIs).
+- Priorizar código simple y fácil de mantener: el dueño lo revisa y modifica a mano. Evitar abstracciones innecesarias.
+
+## Comandos
+
+```powershell
+pnpm dev         # Vite en el navegador, http://localhost:5173 (desarrollo de la UI)
+pnpm typecheck   # tsc --noEmit
+pnpm build       # typecheck + vite build -> dist/
+pnpm start       # build + abre Electron con dist/ (app de escritorio, bandeja)
+pnpm icon        # regenera icon.png (script sin dependencias en tools/make-icon.cjs)
+```
+
+No hay linter ni tests configurados.
+
+## Arquitectura
+
+Dos capas independientes:
+
+- **Electron** (`electron/main.cjs`, CommonJS porque `package.json` tiene `"type": "module"`): ventana + icono en la bandeja. Cerrar la ventana la oculta (la app sigue en la bandeja); solo "Salir" del menú de la bandeja cierra el proceso. Instancia única, "Siempre visible" e "Iniciar con Windows" (arranca con `--hidden`). Guarda tamaño/posición y `alwaysOnTop` en `settings.json` dentro de `userData`. Carga `dist/index.html` vía `file://`, por eso `vite.config.ts` usa `base: "./"`. No hay modo dev con Electron: la UI se desarrolla con `pnpm dev` en el navegador.
+- **UI** (`src/`): estado en un único store de Zustand (`src/store.ts`).
+
+Flujo de datos de la UI:
+
+- `store.ts` guarda `cities`, `refTz` (ciudad de referencia) y `fixed` (`null` = en vivo, número = instante fijado en ms). Solo `cities` y `refTz` se persisten en `localStorage` (clave `multi-clock`); `fixed` no.
+- `useInstant()` devuelve el instante a mostrar: `fixed` si existe, o `Date.now()` refrescado cada segundo en modo vivo (el intervalo se detiene al fijar una hora). `App` lo llama una vez y pasa `ts` por props a `TimeControls` y `CityCard`.
+- `src/lib/time.ts` contiene toda la lógica de zonas horarias como funciones puras (sin React) basadas en `Intl.DateTimeFormat`. `wallToInstant` convierte una hora local de una zona a instante UTC corrigiendo dos veces el desfase para manejar el horario de verano. La zona del campo `datetime-local` de `TimeControls` es siempre `refTz`.
+- El deslizador de `TimeControls` mide ±7 días en pasos de 15 minutos (`MAX_STEPS = 672`) relativos a "ahora"; su valor se deriva de `fixed`, y llevarlo a 0 vuelve al modo vivo.
+
+Notas:
+- `public/icon.svg` es el favicon de la web; `icon.png` (raíz) es el icono de la bandeja/ventana de Electron.
+- `tsconfig.json` solo incluye `src` y `vite.config.ts`; `electron/` y `tools/` son JS sin tipar.
