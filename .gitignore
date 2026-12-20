@@ -6,3 +6,6 @@ dist/
 
 # Configuración local de Claude Code
 .claude/settings.local.json
+
+# Instaladores generados por `pnpm dist`
+release/

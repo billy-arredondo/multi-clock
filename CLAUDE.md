@@ -17,10 +17,13 @@ pnpm dev         # Vite en el navegador, http://localhost:5173 (desarrollo de la
 pnpm typecheck   # tsc --noEmit
 pnpm build       # typecheck + vite build -> dist/
 pnpm start       # build + abre Electron con dist/ (app de escritorio, bandeja)
+pnpm dist        # build + instalador de Windows (NSIS) en release/ (electron-builder; la config está en la clave "build" de package.json)
 pnpm icon        # regenera icon.png (script sin dependencias en tools/make-icon.cjs)
 ```
 
 No hay linter ni tests configurados.
+
+Todas las dependencias están en `devDependencies` a propósito: Vite empaqueta la UI en `dist/` y el proceso principal de Electron no usa paquetes de npm, así que electron-builder no debe copiar `node_modules` al instalador. En `pnpm-workspace.yaml`, `allowBuilds` permite el script de instalación de `electron`; si `node_modules/electron/dist` no existe tras un `pnpm install`, ejecutar `node node_modules/electron/install.js`.
 
 ## Arquitectura
 

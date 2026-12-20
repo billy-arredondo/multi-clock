@@ -1,3 +1,6 @@
-# Permite que Electron descargue su binario al hacer `pnpm install`.
-onlyBuiltDependencies:
-  - electron
+# Scripts de instalación permitidos (true) o ignorados (false).
+allowBuilds:
+  # Descarga el binario de Electron al hacer `pnpm install`.
+  electron: true
+  # Dependencia de electron-builder para instaladores Squirrel; usamos NSIS, así que no hace falta.
+  electron-winstaller: false
