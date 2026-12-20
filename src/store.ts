@@ -19,6 +19,7 @@ interface ClockState {
   fixed: number | null; // null = en vivo; número = instante fijado (ms)
 
   addCity: (city: City) => void;
+  updateCity: (tz: string, city: City) => void; // reemplaza la ciudad con zona `tz` (nombre y/o zona nuevos)
   removeCity: (tz: string) => void;
   reorderCities: (fromTz: string, toTz: string) => void; // mueve fromTz a la posición de toTz
   sortCitiesByTime: (ts: number) => void; // ordena por hora local de menor a mayor
@@ -36,6 +37,11 @@ export const useClock = create<ClockState>()(
       fixed: null,
 
       addCity: (city) => set((s) => ({ cities: [...s.cities, city] })),
+      updateCity: (tz, city) =>
+        set((s) => ({
+          cities: s.cities.map((c) => (c.tz === tz ? city : c)),
+          refTz: s.refTz === tz ? city.tz : s.refTz, // si era la referencia, sigue siéndolo
+        })),
       removeCity: (tz) =>
         set((s) => {
           if (s.cities.length === 1) return s; // siempre queda al menos una

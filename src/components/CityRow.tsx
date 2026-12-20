@@ -1,5 +1,5 @@
 import { ActionIcon, Group, Paper, Text } from "@mantine/core";
-import { X } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 import { useClock } from "../store";
 import { DayNightIcon } from "./DayNightIcon";
 import { Flag } from "./Flag";
@@ -9,10 +9,11 @@ interface Props {
   city: City;
   ts: number;
   dayDiff: number; // días de diferencia respecto a la ciudad de referencia
+  onEdit: () => void;
 }
 
 /** Fila compacta de una ciudad: poca altura y a todo el ancho. Un click la define como referencia. */
-export function CityRow({ city, ts, dayDiff }: Props) {
+export function CityRow({ city, ts, dayDiff, onEdit }: Props) {
   const isRef = useClock((s) => s.refTz) === city.tz;
   const setRefTz = useClock((s) => s.setRefTz);
   const removeCity = useClock((s) => s.removeCity);
@@ -62,6 +63,18 @@ export function CityRow({ city, ts, dayDiff }: Props) {
               :{pad2(p.s)}
             </Text>
           </Text>
+          <ActionIcon
+            variant="subtle"
+            color="gray"
+            title="Editar ciudad"
+            aria-label="Editar ciudad"
+            onClick={(e) => {
+              e.stopPropagation(); // no cambiar la referencia al editar
+              onEdit();
+            }}
+          >
+            <Pencil size={16} />
+          </ActionIcon>
           <ActionIcon
             variant="subtle"
             color="gray"
