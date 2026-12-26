@@ -1,4 +1,5 @@
-import { Badge, Button, Group, Paper, Select, Slider, Text, TextInput } from "@mantine/core";
+import { ActionIcon, Badge, Button, Collapse, Group, Paper, Slider, Text, TextInput } from "@mantine/core";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useClock } from "../store";
 import { DAY_MINUTES, MINUTE, fromInputValue, toInputValue } from "../lib/time";
 
@@ -17,12 +18,19 @@ function describeShift(fixed: number) {
   return `${diff >= 0 ? "En" : "Hace"} ${text}`;
 }
 
-export function TimeControls({ ts }: { ts: number }) {
+interface Props {
+  ts: number;
+}
+
+export function TimeControls({ ts }: Props) {
   const cities = useClock((s) => s.cities);
   const refTz = useClock((s) => s.refTz);
   const fixed = useClock((s) => s.fixed);
-  const setRefTz = useClock((s) => s.setRefTz);
   const setFixed = useClock((s) => s.setFixed);
+  const open = useClock((s) => s.controlsOpen);
+  const setOpen = useClock((s) => s.setControlsOpen);
+
+  const refName = cities.find((c) => c.tz === refTz)?.name ?? refTz;
 
   const sliderValue = fixed === null ? 0 : clampSteps(Math.round((fixed - Date.now()) / (STEP_MIN * MINUTE)));
 
@@ -30,56 +38,63 @@ export function TimeControls({ ts }: { ts: number }) {
 
   return (
     <Paper withBorder radius="md" p="md">
-      <Group gap="sm" mb="sm">
-        <Badge color={fixed === null ? "blue" : "yellow"} variant="light">
-          {fixed === null ? "En vivo" : "Hora fijada"}
-        </Badge>
-        {fixed !== null && (
-          <Text size="sm" c="dimmed">
-            {describeShift(fixed)}
-          </Text>
-        )}
+      {/* El encabezado siempre se ve; lo demás se puede colapsar. */}
+      <Group justify="space-between">
+        <Group gap="sm">
+          <Badge color={fixed === null ? "blue" : "yellow"} variant="light">
+            {fixed === null ? "En vivo" : "Hora fijada"}
+          </Badge>
+          {fixed !== null && (
+            <Text size="sm" c="dimmed">
+              {describeShift(fixed)}
+            </Text>
+          )}
+        </Group>
+        <ActionIcon
+          variant="subtle"
+          color="gray"
+          aria-label={open ? "Ocultar controles" : "Mostrar controles"}
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
+        </ActionIcon>
       </Group>
 
-      <Slider
-        min={-MAX_STEPS}
-        max={MAX_STEPS}
-        step={1}
-        value={sliderValue}
-        label={null}
-        onChange={(v) => setFixed(v === 0 ? null : Date.now() + v * STEP_MIN * MINUTE)}
-        aria-label="Desplazamiento desde ahora"
-      />
-      <Group justify="space-between" mt={4}>
-        <Text size="xs" c="dimmed">−7 días</Text>
-        <Text size="xs" c="dimmed">ahora</Text>
-        <Text size="xs" c="dimmed">+7 días</Text>
-      </Group>
+      <Collapse expanded={open} pt="sm">
+        <Slider
+          min={-MAX_STEPS}
+          max={MAX_STEPS}
+          step={1}
+          value={sliderValue}
+          label={null}
+          onChange={(v) => setFixed(v === 0 ? null : Date.now() + v * STEP_MIN * MINUTE)}
+          aria-label="Desplazamiento desde ahora"
+        />
+        <Group justify="space-between" mt={4}>
+          <Text size="xs" c="dimmed">−7 días</Text>
+          <Text size="xs" c="dimmed">ahora</Text>
+          <Text size="xs" c="dimmed">+7 días</Text>
+        </Group>
 
-      <Group gap="xs" mt="sm">
-        <Button variant="default" size="xs" onClick={() => shiftBy(-DAY_MINUTES)}>−1 día</Button>
-        <Button variant="default" size="xs" onClick={() => shiftBy(-60)}>−1 h</Button>
-        <Button variant="default" size="xs" onClick={() => shiftBy(60)}>+1 h</Button>
-        <Button variant="default" size="xs" onClick={() => shiftBy(DAY_MINUTES)}>+1 día</Button>
-        <Button size="xs" onClick={() => setFixed(null)}>Ahora</Button>
-      </Group>
+        <Group gap="xs" mt="sm">
+          <Button variant="default" size="xs" onClick={() => shiftBy(-DAY_MINUTES)}>−1 día</Button>
+          <Button variant="default" size="xs" onClick={() => shiftBy(-60)}>−1 h</Button>
+          <Button variant="default" size="xs" onClick={() => shiftBy(60)}>+1 h</Button>
+          <Button variant="default" size="xs" onClick={() => shiftBy(DAY_MINUTES)}>+1 día</Button>
+          <Button size="xs" onClick={() => setFixed(null)}>Ahora</Button>
+        </Group>
 
-      <Group gap="xs" mt="md" align="end">
         <TextInput
+          mt="md"
+          w={240}
           type="datetime-local"
-          label="Fijar fecha y hora en…"
+          label={`Fijar fecha y hora en ${refName}`}
+          description="Haz click en otra ciudad para cambiar la referencia"
           value={toInputValue(ts, refTz)}
           onChange={(e) => e.currentTarget.value && setFixed(fromInputValue(e.currentTarget.value, refTz))}
         />
-        <Select
-          aria-label="Ciudad de referencia"
-          data={cities.map((c) => ({ value: c.tz, label: c.name }))}
-          value={refTz}
-          onChange={(tz) => tz && setRefTz(tz)}
-          allowDeselect={false}
-          w={180}
-        />
-      </Group>
+      </Collapse>
     </Paper>
   );
 }

@@ -6,3 +6,10 @@ dist/
 
 # Configuración local de Claude Code
 .claude/settings.local.json
+
+# Instaladores generados por `pnpm dist`
+release/
+
+# Certificados de firma de código (nunca versionar)
+*.pfx
+*.p12

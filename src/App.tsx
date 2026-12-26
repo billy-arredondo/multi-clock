@@ -1,34 +1,38 @@
-import { Container, SimpleGrid, Stack, Title } from "@mantine/core";
+import { ActionIcon, Container, Group, Stack, Title } from "@mantine/core";
+import { ArrowUpNarrowWide } from "lucide-react";
 import { useClock } from "./store";
-import { useInstant } from "./useInstant";
-import { dayNumber } from "./lib/time";
+import { useInstant } from "./hooks/useInstant";
 import { TimeControls } from "./components/TimeControls";
-import { CityCard } from "./components/CityCard";
+import { CityList } from "./components/CityList";
 import { AddCity } from "./components/AddCity";
 
 export function App() {
-  const cities = useClock((s) => s.cities);
-  const refTz = useClock((s) => s.refTz);
+  const sortCitiesByTime = useClock((s) => s.sortCitiesByTime);
   const ts = useInstant();
-
-  const refDay = dayNumber(ts, refTz);
 
   return (
     <Container size="md" py="lg">
       <Stack gap="md">
-        <Title order={4} c="dimmed" tt="uppercase">
-          Multi-Clock
-        </Title>
+        <Group justify="space-between">
+          <Title order={4} c="dimmed" tt="uppercase">
+            Multi-Clock
+          </Title>
+          <Group gap="xs">
+            <ActionIcon
+              variant="default"
+              size={30}
+              title="Ordenar por hora"
+              aria-label="Ordenar por hora"
+              onClick={() => sortCitiesByTime(ts)}
+            >
+              <ArrowUpNarrowWide size={16} />
+            </ActionIcon>
+            <AddCity />
+          </Group>
+        </Group>
 
         <TimeControls ts={ts} />
-
-        <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }}>
-          {cities.map((city) => (
-            <CityCard key={city.tz} city={city} ts={ts} dayDiff={dayNumber(ts, city.tz) - refDay} />
-          ))}
-        </SimpleGrid>
-
-        <AddCity />
+        <CityList ts={ts} />
       </Stack>
     </Container>
   );

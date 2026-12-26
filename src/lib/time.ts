@@ -40,6 +40,12 @@ export function wallToInstant(y: number, mo: number, d: number, h: number, mi: n
   return guess - offsetMs(first, tz);
 }
 
+/** Minutos transcurridos desde la medianoche local de la zona (0–1439). */
+export function minutesOfDay(ts: number, tz: string) {
+  const p = parts(ts, tz);
+  return p.h * 60 + p.mi;
+}
+
 /** Número de día (para comparar si dos ciudades están en el mismo día). */
 export function dayNumber(ts: number, tz: string) {
   const p = parts(ts, tz);
@@ -52,6 +58,15 @@ export function offsetLabel(ts: number, tz: string) {
   const a = Math.abs(m);
   const minutes = a % 60 ? ":" + pad(a % 60) : "";
   return `UTC${m < 0 ? "−" : "+"}${Math.floor(a / 60)}${minutes}`;
+}
+
+/** Diferencia de horas de una zona respecto a la de referencia: "+8 h", "−5:30 h"; "" si es la misma hora. */
+export function diffLabel(ts: number, tz: string, refTz: string) {
+  const m = Math.round((offsetMs(ts, tz) - offsetMs(ts, refTz)) / MINUTE);
+  if (m === 0) return "";
+  const a = Math.abs(m);
+  const minutes = a % 60 ? ":" + pad(a % 60) : "";
+  return `${m < 0 ? "−" : "+"}${Math.floor(a / 60)}${minutes} h`;
 }
 
 /** Formato para <input type="datetime-local">: "2027-07-01T23:30". */
@@ -84,3 +99,11 @@ export function defaultCityName(tz: string) {
 }
 
 export const pad2 = pad;
+
+/** Texto sobre la diferencia de días respecto a la ciudad de referencia ("" si es el mismo día). */
+export function dayDiffLabel(dayDiff: number) {
+  if (dayDiff === 0) return "";
+  if (dayDiff === 1) return "Un día después";
+  if (dayDiff === -1) return "Un día antes";
+  return `${dayDiff > 0 ? "+" : ""}${dayDiff} días`;
+}

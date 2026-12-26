@@ -10,21 +10,41 @@
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "start": "pnpm build && electron .",
+    "dist": "pnpm build && electron-builder --win",
     "icon": "node tools/make-icon.cjs"
   },
-  "dependencies": {
+  "devDependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
-    "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "zustand": "^5.1.0"
-  },
-  "devDependencies": {
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "countries-and-timezones": "^3.13.0",
     "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
+    "flag-icons": "^7.9.0",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "typescript": "^7.1.2",
-    "vite": "^8.4.4"
+    "vite": "^8.4.4",
+    "zustand": "^5.1.0"
+  },
+  "build": {
+    "appId": "com.multi-clock.app",
+    "productName": "Multi-Clock",
+    "directories": { "output": "release" },
+    "files": ["dist/**", "electron/**", "icon.png"],
+    "win": {
+      "target": "nsis",
+      "icon": "icon.png"
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    }
   }
 }
