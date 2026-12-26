@@ -1,6 +1,9 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { minutesOfDay, type City } from "../lib/time";
+import { dayNumber, DAY_MINUTES, minutesOfDay, type City } from "../lib/time";
+
+/** Minutos de la fecha y hora local de una zona (incluye el día, para que "dom 01:55" quede después de "sáb 17:55"). */
+const localMinutes = (ts: number, tz: string) => dayNumber(ts, tz) * DAY_MINUTES + minutesOfDay(ts, tz);
 
 const DEFAULT_CITIES: City[] = [
   { name: "PST", tz: "America/Los_Angeles" },
@@ -58,7 +61,7 @@ export const useClock = create<ClockState>()(
           return { cities };
         }),
       sortCitiesByTime: (ts) =>
-        set((s) => ({ cities: [...s.cities].sort((a, b) => minutesOfDay(ts, a.tz) - minutesOfDay(ts, b.tz)) })),
+        set((s) => ({ cities: [...s.cities].sort((a, b) => localMinutes(ts, a.tz) - localMinutes(ts, b.tz)) })),
       setRefTz: (tz) => set({ refTz: tz }),
       setFixed: (ts) => set({ fixed: ts }),
     }),
