@@ -8,10 +8,10 @@ Está hecho con Electron, React y TypeScript. La misma interfaz también funcion
 
 ## Características
 
-- **Relojes en vivo** para tantas ciudades como quieras, con segundos, fecha, desfase UTC, un icono de día o noche y la bandera del país.
+- **Relojes en vivo** para tantas ciudades como quieras, con segundos, fecha, desfase UTC, diferencia de horas con la ciudad de referencia, un icono de día o noche y la bandera del país.
 - **Viaje en el tiempo:** arrastra el deslizador (±7 días, en pasos de 15 minutos), usa los botones −1 día / −1 h / +1 h / +1 día, o escribe una fecha y hora exactas. Todas las ciudades se actualizan a ese momento. **Ahora** vuelve a la hora en vivo.
 - **Ciudad de referencia:** haz click en una ciudad para marcarla como referencia. Las ciudades que están en un día distinto al de la referencia se indican ("Un día después", "Un día antes"), y el campo de fecha y hora exactas se interpreta en la zona horaria de la ciudad de referencia.
-- **Editar y quitar:** doble click en una ciudad para editar su nombre o zona horaria; clic derecho para el menú Editar / Quitar.
+- **Editar y quitar:** doble click en una ciudad para editar su nombre o zona horaria; clic derecho para el menú Editar / Quitar. El diálogo de edición también tiene un botón **Remover** debajo de **Guardar**.
 - **Reordenar:** arrastra las ciudades al orden que quieras, o pulsa **Ordenar por hora** para ordenarlas por su hora local actual, de menor a mayor.
 - **Agregar ciudades** con el botón **+** (cualquier zona horaria IANA, con búsqueda). La lista, el orden, la ciudad de referencia y el estado del panel se guardan entre sesiones.
 - **Controles de tiempo colapsables**, para que las ciudades sean el contenido principal.

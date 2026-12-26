@@ -8,10 +8,10 @@ Built with Electron, React and TypeScript. The same UI also runs in a browser.
 
 ## Features
 
-- **Live clocks** for any number of cities, with seconds, date, UTC offset, a day/night icon and the country flag.
+- **Live clocks** for any number of cities, with seconds, date, UTC offset, hour difference from the reference city, a day/night icon and the country flag.
 - **Time travel:** drag the slider (±7 days, in 15-minute steps), use the −1 day / −1 h / +1 h / +1 day buttons, or type an exact date and time. Every city updates to that moment. **Now** returns to live time.
 - **Reference city:** click a city to make it the reference. Cities on a different calendar day than the reference are flagged ("a day later", "a day earlier"), and the exact date and time field is interpreted in the reference city's time zone.
-- **Edit and remove:** double-click a city to edit its name or time zone; right-click for an Edit / Remove menu.
+- **Edit and remove:** double-click a city to edit its name or time zone; right-click for an Edit / Remove menu. The edit dialog also has a **Remove** button below **Save**.
 - **Reorder:** drag cities into any order, or press **Sort by time** to order them by current local time, ascending.
 - **Add cities** with the **+** button (any IANA time zone, searchable). The list, order, reference city and panel state are saved between sessions.
 - **Collapsible time controls**, so the cities are the main content.
