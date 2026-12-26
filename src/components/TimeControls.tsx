@@ -18,7 +18,11 @@ function describeShift(fixed: number) {
   return `${diff >= 0 ? "En" : "Hace"} ${text}`;
 }
 
-export function TimeControls({ ts }: { ts: number }) {
+interface Props {
+  ts: number;
+}
+
+export function TimeControls({ ts }: Props) {
   const cities = useClock((s) => s.cities);
   const refTz = useClock((s) => s.refTz);
   const fixed = useClock((s) => s.fixed);

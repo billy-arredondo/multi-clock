@@ -13,6 +13,7 @@ function CityForm({ city, onDone }: FormProps) {
   const cities = useClock((s) => s.cities);
   const addCity = useClock((s) => s.addCity);
   const updateCity = useClock((s) => s.updateCity);
+  const removeCity = useClock((s) => s.removeCity);
 
   const [tz, setTz] = useState<string | null>(city?.tz ?? null);
   const [name, setName] = useState(city?.name ?? "");
@@ -25,6 +26,12 @@ function CityForm({ city, onDone }: FormProps) {
     const next = { tz, name: name.trim() || defaultCityName(tz) };
     if (city) updateCity(city.tz, next);
     else addCity(next);
+    onDone();
+  };
+
+  const handleRemove = () => {
+    if (!city) return;
+    removeCity(city.tz);
     onDone();
   };
 
@@ -56,13 +63,24 @@ function CityForm({ city, onDone }: FormProps) {
           onChange={(e) => setName(e.currentTarget.value)}
         />
         <Button type="submit">{city ? "Guardar" : "Agregar"}</Button>
+        {city && (
+          <Button variant="light" color="red" disabled={cities.length <= 1} onClick={handleRemove}>
+            Remover
+          </Button>
+        )}
       </Stack>
     </form>
   );
 }
 
+interface ModalProps {
+  opened: boolean;
+  onClose: () => void;
+  city?: City;
+}
+
 /** Diálogo para agregar una ciudad, o para editar una existente si se pasa `city`. */
-export function CityModal({ opened, onClose, city }: { opened: boolean; onClose: () => void; city?: City }) {
+export function CityModal({ opened, onClose, city }: ModalProps) {
   return (
     <Modal opened={opened} onClose={onClose} title={city ? "Editar ciudad" : "Agregar ciudad"} centered>
       <CityForm city={city} onDone={onClose} />

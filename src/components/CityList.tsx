@@ -9,8 +9,12 @@ import { SortableItem } from "./SortableItem";
 import { CityRow } from "./CityRow";
 import { CityModal } from "./CityModal";
 
+interface Props {
+  ts: number;
+}
+
 /** Lista de ciudades; se pueden reordenar arrastrando y editar con el diálogo. */
-export function CityList({ ts }: { ts: number }) {
+export function CityList({ ts }: Props) {
   const cities = useClock((s) => s.cities);
   const refTz = useClock((s) => s.refTz);
   const reorderCities = useClock((s) => s.reorderCities);

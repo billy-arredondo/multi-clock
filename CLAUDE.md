@@ -8,6 +8,7 @@ Multi-Clock: app de escritorio (Electron) con interfaz React + TypeScript que mu
 
 - Usar siempre **`pnpm`**, nunca `npm`/`yarn`.
 - Stack acordado: React + TS, **Mantine** (UI), **Zustand** (estado global). Si se agregan llamadas a APIs, usar **TanStack Query + Axios** (aún no instalados porque no hay APIs).
+- Las props de cada componente se declaran en una `interface Props` (si el archivo tiene dos componentes, `FormProps`/`ModalProps`), nunca en línea en la firma.
 - Priorizar código simple y fácil de mantener: el dueño lo revisa y modifica a mano. Evitar abstracciones innecesarias.
 
 ## Comandos
