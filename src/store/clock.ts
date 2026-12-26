@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { minutesOfDay, type City } from "./lib/time";
+import { minutesOfDay, type City } from "../lib/time";
 
 const DEFAULT_CITIES: City[] = [
   { name: "PST", tz: "America/Los_Angeles" },

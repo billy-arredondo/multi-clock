@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useClock } from "../store";
 import { DayNightIcon } from "./DayNightIcon";
 import { Flag } from "./Flag";
-import { dayDiffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
+import { dayDiffLabel, diffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
 
 interface Props {
   city: City;
@@ -18,7 +18,8 @@ interface Props {
  * Click: la define como referencia. Doble click: la edita. Clic derecho: menú con Editar y Quitar.
  */
 export function CityRow({ city, ts, dayDiff, onEdit }: Props) {
-  const isRef = useClock((s) => s.refTz) === city.tz;
+  const refTz = useClock((s) => s.refTz);
+  const isRef = refTz === city.tz;
   const isLast = useClock((s) => s.cities.length === 1);
   const setRefTz = useClock((s) => s.setRefTz);
   const removeCity = useClock((s) => s.removeCity);
@@ -74,12 +75,18 @@ export function CityRow({ city, ts, dayDiff, onEdit }: Props) {
               </Text>
             </div>
 
-            <Text fz={24} fw={300} style={{ fontVariantNumeric: "tabular-nums" }}>
-              {pad2(p.h)}:{pad2(p.mi)}
-              <Text span fz={14} c="dimmed">
-                :{pad2(p.s)}
+            <div style={{ textAlign: "right" }}>
+              <Text fz={24} fw={300} lh={1.2} style={{ fontVariantNumeric: "tabular-nums" }}>
+                {pad2(p.h)}:{pad2(p.mi)}
+                <Text span fz={14} c="dimmed">
+                  :{pad2(p.s)}
+                </Text>
               </Text>
-            </Text>
+              {/* La referencia muestra "Actual". mih evita que la fila se encoja si otra ciudad tiene la misma hora (diferencia vacía). */}
+              <Text size="xs" c={isRef ? "blue" : "dimmed"} mih={16}>
+                {isRef ? "Actual" : diffLabel(ts, city.tz, refTz)}
+              </Text>
+            </div>
           </Group>
         </Paper>
       </Menu.Target>

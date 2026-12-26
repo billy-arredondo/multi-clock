@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useClock } from "./store";
+import { useClock } from "../store";
 
 /** Instante que se muestra: el fijado, o la hora actual actualizada cada segundo. */
 export function useInstant() {

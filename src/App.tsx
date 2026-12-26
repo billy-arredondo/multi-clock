@@ -1,7 +1,7 @@
 import { ActionIcon, Container, Group, Stack, Title } from "@mantine/core";
 import { ArrowUpNarrowWide } from "lucide-react";
 import { useClock } from "./store";
-import { useInstant } from "./useInstant";
+import { useInstant } from "./hooks/useInstant";
 import { TimeControls } from "./components/TimeControls";
 import { CityList } from "./components/CityList";
 import { AddCity } from "./components/AddCity";

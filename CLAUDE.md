@@ -33,11 +33,11 @@ Todas las dependencias están en `devDependencies` a propósito: Vite empaqueta 
 Dos capas independientes:
 
 - **Electron** (`electron/main.cjs`, CommonJS porque `package.json` tiene `"type": "module"`): ventana + icono en la bandeja. Cerrar la ventana la oculta (la app sigue en la bandeja); solo "Salir" del menú de la bandeja cierra el proceso. Instancia única, "Siempre visible" e "Iniciar con Windows" (arranca con `--hidden`). Guarda tamaño/posición y `alwaysOnTop` en `settings.json` dentro de `userData`. Carga `dist/index.html` vía `file://`, por eso `vite.config.ts` usa `base: "./"`. No hay modo dev con Electron: la UI se desarrolla con `pnpm dev` en el navegador.
-- **UI** (`src/`): estado en un único store de Zustand (`src/store.ts`).
+- **UI** (`src/`): estado en Zustand (`src/store/`: un archivo por store, hoy solo `clock.ts`; `index.ts` los reexporta). Los hooks propios van en `src/hooks/`.
 
 Flujo de datos de la UI:
 
-- `store.ts` guarda `cities`, `refTz` (ciudad de referencia) y `fixed` (`null` = en vivo, número = instante fijado en ms). Todo se persiste en `localStorage` (clave `multi-clock`) excepto `fixed` (ver `partialize`).
+- `store/clock.ts` guarda `cities`, `refTz` (ciudad de referencia) y `fixed` (`null` = en vivo, número = instante fijado en ms). Todo se persiste en `localStorage` (clave `multi-clock`) excepto `fixed` (ver `partialize`).
 - `useInstant()` devuelve el instante a mostrar: `fixed` si existe, o `Date.now()` refrescado cada segundo en modo vivo (el intervalo se detiene al fijar una hora). `App` lo llama una vez y pasa `ts` por props a `TimeControls` y `CityList`.
 - `src/lib/time.ts` contiene toda la lógica de zonas horarias como funciones puras (sin React) basadas en `Intl.DateTimeFormat`. `wallToInstant` convierte una hora local de una zona a instante UTC corrigiendo dos veces el desfase para manejar el horario de verano. La zona del campo `datetime-local` de `TimeControls` es siempre `refTz`.
 - `CityList` renderiza las ciudades como filas compactas (`CityRow`; la app es un widget estrecho, por eso no hay vista de tarjetas) y las envuelve en `SortableItem` para reordenarlas con drag and drop (`@dnd-kit`, con 5 px de umbral para que los clicks sigan funcionando). El orden manual es el orden de `cities` en el store y se persiste; "Ordenar por hora" (`sortCitiesByTime`) lo reescribe una sola vez por hora local ascendente.

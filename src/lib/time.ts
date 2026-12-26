@@ -60,6 +60,15 @@ export function offsetLabel(ts: number, tz: string) {
   return `UTC${m < 0 ? "−" : "+"}${Math.floor(a / 60)}${minutes}`;
 }
 
+/** Diferencia de horas de una zona respecto a la de referencia: "+8 h", "−5:30 h"; "" si es la misma hora. */
+export function diffLabel(ts: number, tz: string, refTz: string) {
+  const m = Math.round((offsetMs(ts, tz) - offsetMs(ts, refTz)) / MINUTE);
+  if (m === 0) return "";
+  const a = Math.abs(m);
+  const minutes = a % 60 ? ":" + pad(a % 60) : "";
+  return `${m < 0 ? "−" : "+"}${Math.floor(a / 60)}${minutes} h`;
+}
+
 /** Formato para <input type="datetime-local">: "2027-07-01T23:30". */
 export function toInputValue(ts: number, tz: string) {
   const p = parts(ts, tz);

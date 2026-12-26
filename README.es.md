@@ -78,7 +78,8 @@ React 19, TypeScript, Vite, [Mantine](https://mantine.dev/) (interfaz), [Zustand
 ```
 electron/main.cjs        Proceso principal de Electron: ventana, bandeja, ajustes
 src/lib/time.ts          Funciones puras de zonas horarias (sin React)
-src/store.ts             Único store de Zustand
+src/store/               Stores de Zustand (clock.ts; los nuevos van aquí)
+src/hooks/               Hooks propios (useInstant, futuros hooks de TanStack Query)
 src/components/          Interfaz: CityList, CityRow, TimeControls, CityModal, ...
 tools/make-icon.cjs      Generador del icono
 ```
