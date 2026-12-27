@@ -4,7 +4,7 @@ import { Pencil, Trash2 } from "lucide-react";
 import { useClock } from "../store";
 import { DayNightIcon } from "./DayNightIcon";
 import { Flag } from "./Flag";
-import { dayDiffLabel, diffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
+import { diffLabel, offsetLabel, pad2, parts, type City } from "../lib/time";
 
 interface Props {
   city: City;
@@ -17,7 +17,7 @@ interface Props {
  * Fila compacta de una ciudad: poca altura y a todo el ancho.
  * Click: la define como referencia. Doble click: la edita. Clic derecho: menú con Editar y Quitar.
  */
-export function CityRow({ city, ts, dayDiff, onEdit }: Props) {
+export function CityRow({ city, ts, onEdit }: Props) {
   const refTz = useClock((s) => s.refTz);
   const isRef = refTz === city.tz;
   const isLast = useClock((s) => s.cities.length === 1);
@@ -33,11 +33,15 @@ export function CityRow({ city, ts, dayDiff, onEdit }: Props) {
     day: "numeric",
     month: "short",
   }).format(new Date(ts));
-  const rel = dayDiffLabel(dayDiff);
 
   return (
     // El menú solo se abre con clic derecho; por eso onChange ignora las aperturas (el click normal) y solo atiende los cierres.
-    <Menu opened={menuOpened} onChange={(opened) => !opened && setMenuOpened(false)} position="bottom-end" shadow="md">
+    <Menu
+      opened={menuOpened}
+      onChange={(opened) => !opened && setMenuOpened(false)}
+      position="bottom-end"
+      shadow="md"
+    >
       <Menu.Target>
         <Paper
           withBorder
@@ -67,16 +71,16 @@ export function CityRow({ city, ts, dayDiff, onEdit }: Props) {
               </Group>
               <Text size="xs" c="dimmed" truncate>
                 {offsetLabel(ts, city.tz)} · {date}
-                {rel && (
-                  <Text span c="yellow">
-                    {" "}· {rel}
-                  </Text>
-                )}
               </Text>
             </div>
 
             <div style={{ textAlign: "right" }}>
-              <Text fz={24} fw={300} lh={1.2} style={{ fontVariantNumeric: "tabular-nums" }}>
+              <Text
+                fz={24}
+                fw={300}
+                lh={1.2}
+                style={{ fontVariantNumeric: "tabular-nums" }}
+              >
                 {pad2(p.h)}:{pad2(p.mi)}
                 <Text span fz={14} c="dimmed">
                   :{pad2(p.s)}
@@ -101,7 +105,12 @@ export function CityRow({ city, ts, dayDiff, onEdit }: Props) {
           Editar
         </Menu.Item>
         <Menu.Divider />
-        <Menu.Item color="red" leftSection={<Trash2 size={14} />} disabled={isLast} onClick={() => removeCity(city.tz)}>
+        <Menu.Item
+          color="red"
+          leftSection={<Trash2 size={14} />}
+          disabled={isLast}
+          onClick={() => removeCity(city.tz)}
+        >
           Quitar
         </Menu.Item>
       </Menu.Dropdown>
